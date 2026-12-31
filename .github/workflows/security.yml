@@ -1,0 +1,23 @@
+---
+name: Shared repository security
+"on":
+  pull_request:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "23 22 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  security:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    uses: dannysheehan/security-standards/.github/workflows/baseline.yml@a9478bd500e423cc39338e2704eaad27adf8b951
+    with:
+      profile: general
+  audit:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: dannysheehan/security-standards/.github/workflows/audit.yml@a9478bd500e423cc39338e2704eaad27adf8b951
+    with:
+      required-checks: '["security / Policy", "security / Secret scan", "security / Dependency review"]'
+      require-pr: true
